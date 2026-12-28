@@ -35,6 +35,11 @@ select.status{width:auto;padding:8px;font-weight:900}.s-confermato{background:va
 .okmsg{background:var(--okbg);color:var(--ok);padding:12px;border-radius:12px;font-weight:800;margin:12px 0}
 dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw)}dialog::backdrop{background:rgba(7,29,66,.55)}.dialog-body{padding:20px}
 .check{display:flex;gap:9px;align-items:center;font-weight:800;margin-top:14px}.check input{width:auto;transform:scale(1.25)}
+.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{flex:1;background:#eef2f9;color:var(--blue)}.tabs button.active{background:var(--blue);color:#fff}
+.table-wrap{overflow-x:auto;padding:6px 0}.imperial{min-width:340px;max-width:640px;margin:auto}
+.head-seat{max-width:280px;margin:0 auto 10px}.seat{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:8px}.seat label{margin:0 0 4px;font-size:12px;color:var(--muted);text-align:center}.seat select{padding:9px;font-weight:800;text-align:center}
+.seat.filled{border-color:var(--gold);background:#fffaf0}.table-row{display:grid;grid-template-columns:1fr 64px 1fr;gap:8px;align-items:stretch;margin:8px 0}
+.table-core{background:linear-gradient(180deg,#123f7d,#0b2a5b);color:#fff;border:3px solid var(--gold);border-radius:18px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;writing-mode:vertical-rl;padding:14px 4px;letter-spacing:2px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--blue);color:#fff;padding:12px 18px;border-radius:99px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
 #toast.show{opacity:1}.live{font-size:13px;font-weight:900;color:var(--ok)}code{background:#eef2f9;padding:2px 6px;border-radius:6px}
 </style>
@@ -84,7 +89,8 @@ dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw)}dialog::backd
 <div class="row"><span id="who" class="muted" style="font-weight:800"></span><span class="live" id="live">● Tempo reale attivo</span><span class="spacer"></span>
 <button class="ghost small" id="changeCfg">⚙️ Collegamento</button><button class="ghost small" id="logout">Esci</button></div>
 <div id="appError"></div>
-<div class="stats" id="stats"></div>
+<div class="tabs"><button id="tabGuests" class="active">👥 Invitati</button><button id="tabSeats">🍽️ Posti a tavola</button></div>
+<div id="guestsView"><div class="stats" id="stats"></div>
 <div class="toolbar">
 <input class="search" id="search" placeholder="🔎 Cerca un nome o un nucleo…">
 <select id="filterStatus"><option value="">Tutti gli stati</option><option value="confermato">✅ Confermati</option><option value="da_confermare">⏳ Da confermare</option><option value="non_viene">❌ Non vengono</option></select>
@@ -93,6 +99,16 @@ dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw)}dialog::backd
 </div>
 <div class="row"><button class="ghost small" id="addNucleo">+ Nuovo nucleo</button><span class="muted" id="presence"></span></div>
 <div id="list"></div>
+</div>
+<section id="seatsView" class="hidden">
+<div class="card">
+<h2 style="margin-top:0;color:var(--blue)">🍽️ Tavolo imperiale</h2>
+<p class="muted">Tocca un posto e scegli l'invitato. Se assegni un nome già seduto altrove, viene spostato automaticamente: ogni invitato può occupare un solo posto. Le assegnazioni si aggiornano in tempo reale per tutti.</p>
+<div class="row"><label style="margin:0">Numero di posti</label><input id="seatCount" type="number" min="4" max="80" step="2" style="width:90px"><button class="gold small" id="applySeatCount">Applica</button><span class="muted" id="seatSummary"></span></div>
+<div id="unassigned" style="margin-top:12px"></div>
+</div>
+<div class="table-wrap"><div class="imperial" id="imperialTable"></div></div>
+</section>
 <p class="muted" style="text-align:center;margin:24px 0">Le modifiche si salvano subito e compaiono in tempo reale sugli account delle altre persone autorizzate. 💙💛</p>
 </section>
 </main>
@@ -120,7 +136,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw)}dialog::backd
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let sb=null,user=null,nuclei=[],guests=[],reloadTimer=null;
+let sb=null,user=null,nuclei=[],guests=[],seats=[],seatTotal=36,reloadTimer=null;
 const STATUS={confermato:'✅ Confermato',da_confermare:'⏳ Da confermare',non_viene:'❌ Non viene'};
 
 function config(){
@@ -150,22 +166,23 @@ async function route(){
   subscribe();
 }
 async function loadAll(){
-  const [n,g]=await Promise.all([
+  const [n,g,st]=await Promise.all([
     sb.from('nuclei').select('*').order('sort_order').order('name'),
-    sb.from('guests').select('*').order('sort_order').order('name')
+    sb.from('guests').select('*').order('sort_order').order('name'),
+    sb.from('seat_assignments').select('*').order('seat_no')
   ]);
   if(n.error||g.error){
     const m=(n.error||g.error).message;
     err($('appError'),'Non riesco a leggere i dati: '+m+' — Se hai appena fatto l’accesso, verifica che la tua email sia tra le 3 autorizzate nello schema SQL.');
     return;
   }
-  err($('appError'),'');nuclei=n.data;guests=g.data;render();
+  err($('appError'),'');nuclei=n.data;guests=g.data;seats=st.error?[]:st.data;if(seats.length)seatTotal=Math.max(seatTotal,...seats.map(x=>x.seat_no));render();renderSeats();
 }
 let channel=null;
 function subscribe(){
   if(channel)return;
   channel=sb.channel('compleanno-live',{config:{presence:{key:user.email}}});
-  ['guests','nuclei'].forEach(table=>{
+  ['guests','nuclei','seat_assignments'].forEach(table=>{
     channel.on('postgres_changes',{event:'*',schema:'public',table},()=>{
       clearTimeout(reloadTimer);reloadTimer=setTimeout(loadAll,250);
     });
@@ -179,6 +196,48 @@ function subscribe(){
     if(status==='SUBSCRIBED')await channel.track({online_at:new Date().toISOString()});
   });
 }
+
+function seatGuest(no){const a=seats.find(x=>x.seat_no===no);return a?guests.find(g=>g.id===a.guest_id):null;}
+function renderSeats(){
+  const eligible=guests.filter(g=>g.status!=='non_viene');
+  const assignedIds=new Set(seats.map(x=>x.guest_id));
+  $('seatCount').value=seatTotal;
+  $('seatSummary').textContent=seats.length+' posti assegnati su '+seatTotal;
+  const free=eligible.filter(g=>!assignedIds.has(g.id));
+  $('unassigned').innerHTML='<b>Ancora senza posto ('+free.length+'):</b> '+(free.length?free.map(g=>esc(g.name)+(g.status==='da_confermare'?' ⏳':'')).join(', '):'nessuno 🎉');
+  const optionsFor=current=>{
+    let h='<option value="">— posto libero —</option>';
+    for(const g of eligible){
+      if(assignedIds.has(g.id)&&g.id!==current?.id)continue;
+      h+='<option value="'+g.id+'"'+(current?.id===g.id?' selected':'')+'>'+esc(g.name)+(g.is_child?' (bambino/a)':'')+(g.status==='da_confermare'?' ⏳':'')+'</option>';
+    }
+    return h;
+  };
+  const seatHtml=no=>{const cur=seatGuest(no);return '<div class="seat'+(cur?' filled':'')+'"><label>Posto '+no+'</label><select data-seat="'+no+'" aria-label="Posto '+no+'">'+optionsFor(cur)+'</select></div>';};
+  const side=Math.max(1,Math.floor((seatTotal-2)/2));
+  let h='<div class="head-seat">'+seatHtml(1)+'</div>';
+  for(let i=0;i<side;i++){
+    const left=2+i*2,right=3+i*2;
+    h+='<div class="table-row">'+seatHtml(left)+'<div class="table-core">✦ MILENA · 70 ✦</div>'+seatHtml(right)+'</div>';
+  }
+  h+='<div class="head-seat">'+seatHtml(seatTotal)+'</div>';
+  $('imperialTable').innerHTML=h;
+  document.querySelectorAll('[data-seat]').forEach(sel=>sel.onchange=async()=>{
+    const no=+sel.dataset.seat,gid=sel.value;
+    let error=null;
+    if(!gid){({error}=await sb.from('seat_assignments').delete().eq('seat_no',no));}
+    else{
+      await sb.from('seat_assignments').delete().eq('guest_id',gid);
+      ({error}=await sb.from('seat_assignments').upsert({seat_no:no,guest_id:gid,updated_by:user.email},{onConflict:'seat_no'}));
+    }
+    if(error)toast('Errore: '+error.message);else toast(gid?'Posto assegnato ✓':'Posto liberato');
+    loadAll();
+  });
+}
+$('tabGuests').onclick=()=>{$('guestsView').classList.remove('hidden');$('seatsView').classList.add('hidden');$('tabGuests').classList.add('active');$('tabSeats').classList.remove('active');};
+$('tabSeats').onclick=()=>{$('seatsView').classList.remove('hidden');$('guestsView').classList.add('hidden');$('tabSeats').classList.add('active');$('tabGuests').classList.remove('active');renderSeats();};
+$('applySeatCount').onclick=()=>{let v=parseInt($('seatCount').value,10);if(isNaN(v))return;v=Math.min(80,Math.max(4,v));if(v%2)v++;seatTotal=v;renderSeats();toast('Tavolo da '+v+' posti');};
+
 function render(){
   const c=s=>guests.filter(g=>g.status===s);
   const conf=c('confermato');
