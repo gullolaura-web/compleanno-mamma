@@ -69,6 +69,17 @@ dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw)}dialog::backd
 <p class="muted">Password dimenticata? <a href="#" id="resetLink">Ricevi un'email per reimpostarla</a>.</p>
 </section>
 
+<section id="setPassword" class="card hidden">
+<h2>🔑 Imposta la tua password</h2>
+<p class="muted">Scegli la password per il tuo account. La userai insieme alla tua email per accedere all'app.</p>
+<form id="setPasswordForm">
+<label>Nuova password</label><input id="newPassword" type="password" required minlength="6" autocomplete="new-password">
+<label>Ripeti la password</label><input id="newPassword2" type="password" required minlength="6" autocomplete="new-password">
+<div id="setPasswordError"></div>
+<p><button class="gold" type="submit" style="width:100%">Salva password ed entra</button></p>
+</form>
+</section>
+
 <section id="app" class="hidden">
 <div class="row"><span id="who" class="muted" style="font-weight:800"></span><span class="live" id="live">● Tempo reale attivo</span><span class="spacer"></span>
 <button class="ghost small" id="changeCfg">⚙️ Collegamento</button><button class="ghost small" id="logout">Esci</button></div>
@@ -117,7 +128,8 @@ function config(){
   return {url:c.SUPABASE_URL||localStorage.getItem('sb_url')||'',key:c.SUPABASE_ANON_KEY||localStorage.getItem('sb_key')||''};
 }
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
-function show(id){['setup','login','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+let needsPassword=/type=(invite|recovery|signup)/.test(location.hash);
+function show(id){['setup','login','app','setPassword'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function err(el,msg){el.innerHTML=msg?`<div class="error">${esc(msg)}</div>`:'';}
 
 async function init(){
@@ -126,11 +138,12 @@ async function init(){
   sb=window.supabase.createClient(url,key);
   const {data}=await sb.auth.getSession();
   user=data.session?.user||null;
-  sb.auth.onAuthStateChange((_e,session)=>{user=session?.user||null;route();});
+  sb.auth.onAuthStateChange((event,session)=>{user=session?.user||null;if(event==='PASSWORD_RECOVERY')needsPassword=true;route();});
   route();
 }
 async function route(){
   if(!user){show('login');return;}
+  if(needsPassword){show('setPassword');return;}
   $('who').textContent='👤 '+user.email;
   show('app');
   await loadAll();
@@ -245,6 +258,13 @@ $('resetLink').onclick=async e=>{
   const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href});
   err($('loginError'),error?error.message:'');
   if(!error)$('loginError').innerHTML='<div class="okmsg">Ti abbiamo inviato un’email per reimpostare la password.</div>';
+};
+$('setPasswordForm').onsubmit=async e=>{
+  e.preventDefault();err($('setPasswordError'),'');
+  if($('newPassword').value!==$('newPassword2').value){err($('setPasswordError'),'Le due password non coincidono: riprova.');return;}
+  const {error}=await sb.auth.updateUser({password:$('newPassword').value});
+  if(error){err($('setPasswordError'),'Non riesco a salvare la password: '+error.message);return;}
+  needsPassword=false;history.replaceState(null,'',location.pathname);toast('Password salvata ✓');route();
 };
 $('logout').onclick=async()=>{if(channel){await sb.removeChannel(channel);channel=null;}await sb.auth.signOut();};
 $('saveCfg').onclick=()=>{
