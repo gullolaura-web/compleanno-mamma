@@ -11,10 +11,10 @@
 <style>
 :root{--blue:#16264c;--blue2:#24365e;--gold:#b98a3e;--gold2:#d9b878;--bg:#e9e7f0;--card:rgba(255,253,248,.92);--text:#1b2745;--muted:#5d6884;--line:#d8d2c4;--ok:#177245;--okbg:#e2f4e9;--wait:#9a6700;--waitbg:#fff2cf;--no:#b42318;--nobg:#fde8e5;--radius:18px}
 *{box-sizing:border-box}body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--text);background:linear-gradient(rgba(233,231,240,.88),rgba(233,231,240,.94)),url('invito.jpg') center top/cover fixed}
-header{background:linear-gradient(rgba(18,30,64,.25),rgba(18,30,64,.55)),url('invito.jpg') center 72%/cover;color:#fff;padding:34px 18px 26px;position:relative;overflow:hidden;text-align:center;box-shadow:0 6px 24px rgba(18,30,64,.35)}
+header{background:linear-gradient(rgba(18,30,64,.18),rgba(18,30,64,.5)),url('invito.jpg') center 78%/cover;color:#fff;padding:30px 18px 30px;position:relative;overflow:hidden;text-align:center;box-shadow:0 6px 24px rgba(18,30,64,.35)}
 header:after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
-h1{margin:0;font-family:'Cormorant Garamond',serif;font-size:clamp(34px,8vw,54px);font-weight:600;letter-spacing:.5px;text-shadow:0 2px 14px rgba(10,18,40,.65)}h1 .gold{color:var(--gold2)}h1 .script{font-family:'Great Vibes',cursive;font-weight:400;font-size:1.35em}
-.sub{font-family:'Cormorant Garamond',serif;font-size:clamp(17px,4.4vw,22px);margin-top:6px;font-weight:600;letter-spacing:.4px;text-shadow:0 1px 10px rgba(10,18,40,.7)}.wrap{max-width:980px;margin:0 auto;padding:16px}
+h1{margin:0;font-family:'Cormorant Garamond',serif;font-size:clamp(30px,7vw,46px);line-height:1.25;font-weight:600;letter-spacing:.5px;text-shadow:0 2px 14px rgba(10,18,40,.65)}h1 .gold{color:var(--gold2)}h1 .script{font-family:'Great Vibes',cursive;font-weight:400;font-size:1.15em;line-height:1.35;padding:0 .08em}
+.sub{font-family:'Cormorant Garamond',serif;font-size:clamp(17px,4.4vw,22px);line-height:1.35;margin-top:14px;font-weight:600;letter-spacing:.4px;text-shadow:0 1px 10px rgba(10,18,40,.7)}.wrap{max-width:980px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 6px 22px rgba(22,38,76,.12);backdrop-filter:blur(3px)}
 .hidden{display:none!important}
 input,select,textarea,button{font:inherit}input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--text)}
@@ -48,6 +48,14 @@ dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw)}dialog::backd
 .table-row.last .table-core{border-bottom-left-radius:46px;border-bottom-right-radius:46px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--blue);color:#fff;padding:12px 18px;border-radius:99px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
 #toast.show{opacity:1}.live{font-size:13px;font-weight:900;color:var(--ok)}code{background:#eef2f9;padding:2px 6px;border-radius:6px}
+h2{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--blue);letter-spacing:.3px}
+.nucleo h2{font-size:24px}
+button{letter-spacing:.3px}button.gold{background:linear-gradient(135deg,#c9a45c,#a9853f);box-shadow:0 3px 12px rgba(169,133,63,.35)}
+.tabs button{border:1px solid var(--line);background:rgba(255,253,248,.85)}
+.tabs button.active{background:linear-gradient(135deg,#24365e,#16264c);color:#f3e3bb;border-color:var(--gold)}
+.stat b{font-family:'Cormorant Garamond',serif;font-size:34px}
+input,select,textarea{background:rgba(255,255,255,.9)}
+.guest .name{color:var(--blue)}
 </style>
 </head>
 <body>
