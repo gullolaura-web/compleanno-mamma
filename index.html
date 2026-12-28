@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compleanno di Mamma — 70 anni di Milena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{--blue:#0b2a5b;--blue2:#123f7d;--gold:#c9a45c;--gold2:#e8cf96;--bg:#f4f6fb;--card:#fff;--text:#17233b;--muted:#66738d;--line:#dde4f0;--ok:#177245;--okbg:#e2f4e9;--wait:#9a6700;--waitbg:#fff2cf;--no:#b42318;--nobg:#fde8e5;--radius:18px}
+*{box-sizing:border-box}body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,#071d42,#123f7d 60%,#1d5aa8);color:#fff;padding:26px 18px 22px;position:relative;overflow:hidden}
+header:after{content:"✦ ✧ ✦";position:absolute;right:16px;top:12px;color:var(--gold2);opacity:.75;letter-spacing:8px}
+h1{margin:0;font-size:clamp(26px,6vw,40px);font-weight:900}h1 .gold{color:var(--gold2)}
+.sub{opacity:.92;margin-top:4px;font-weight:700}.wrap{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 4px 18px rgba(11,42,91,.06)}
+.hidden{display:none!important}
+input,select,textarea,button{font:inherit}input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--text)}
+label{font-weight:800;font-size:14px;display:block;margin:12px 0 5px}
+button{border:0;border-radius:12px;padding:12px 16px;font-weight:900;cursor:pointer;background:var(--blue);color:#fff}
+button.gold{background:linear-gradient(135deg,var(--gold),#a9853f);color:#fff}button.ghost{background:#eef2f9;color:var(--blue)}button.danger{background:var(--nobg);color:var(--no)}button.small{padding:7px 10px;font-size:13px;border-radius:9px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.stat{background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;padding:12px;text-align:center}
+.stat b{font-size:28px;display:block;color:var(--blue)}.stat span{color:var(--muted);font-weight:800;font-size:13px}
+.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;margin:14px 0}
+@media(max-width:700px){.toolbar{grid-template-columns:1fr 1fr}.toolbar .search{grid-column:1/-1}}
+.nucleo{margin:14px 0}.nucleo h2{margin:0 0 4px;color:var(--blue);font-size:20px}.nucleo .meta{color:var(--muted);font-size:13px;font-weight:700;margin-bottom:10px}
+.guest{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.guest .main{flex:1;min-width:0}.guest .name{font-weight:900}.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:900;margin-left:6px;vertical-align:2px}
+.b-child{background:#e8eefc;color:var(--blue2)}.b-diet{background:#f3e8ff;color:#6b21a8}.diet{color:#6b21a8;font-weight:800;font-size:14px}.notes{color:var(--muted);font-size:14px}
+select.status{width:auto;padding:8px;font-weight:900}.s-confermato{background:var(--okbg);color:var(--ok)}.s-da_confermare{background:var(--waitbg);color:var(--wait)}.s-non_viene{background:var(--nobg);color:var(--no)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spacer{flex:1}.muted{color:var(--muted)} .error{background:var(--nobg);color:var(--no);padding:12px;border-radius:12px;font-weight:800;margin:12px 0}
+.okmsg{background:var(--okbg);color:var(--ok);padding:12px;border-radius:12px;font-weight:800;margin:12px 0}
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw)}dialog::backdrop{background:rgba(7,29,66,.55)}.dialog-body{padding:20px}
+.check{display:flex;gap:9px;align-items:center;font-weight:800;margin-top:14px}.check input{width:auto;transform:scale(1.25)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--blue);color:#fff;padding:12px 18px;border-radius:99px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+#toast.show{opacity:1}.live{font-size:13px;font-weight:900;color:var(--ok)}code{background:#eef2f9;padding:2px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<header><div style="max-width:980px;margin:auto">
+<h1>🎂 70 anni di <span class="gold">Milena</span></h1>
+<div class="sub">Sabato 2 gennaio 2027 · ore 20:00 · Bertolini's Hall, Corso Vittorio Emanuele 165/B, Napoli</div>
+</div></header>
+<main class="wrap">
+
+<section id="setup" class="card hidden">
+<h2>⚙️ Prima configurazione</h2>
+<p>Mancano i dati di collegamento a Supabase. Incolla qui <b>Project URL</b> e <b>anon public key</b> (li trovi in Supabase → Settings → API). Restano salvati solo in questo browser.</p>
+<p class="muted">In alternativa, chi pubblica l'app può creare il file <code>config.js</code> partendo da <code>config.example.js</code>: così nessuno dovrà incollare niente.</p>
+<label>Project URL</label><input id="cfgUrl" placeholder="https://xxxxxxxx.supabase.co">
+<label>Anon public key</label><textarea id="cfgKey" rows="3" placeholder="eyJ..."></textarea>
+<div id="setupError"></div>
+<p><button class="gold" id="saveCfg">Salva e continua</button></p>
+<p class="muted">⚠️ Usare solo la chiave <b>anon public</b>. Mai la <b>service_role</b>.</p>
+</section>
+
+<section id="login" class="card hidden">
+<h2>🔐 Accedi</h2>
+<p class="muted">App riservata alle 3 persone autorizzate. Usa l'email e la password del tuo account.</p>
+<form id="loginForm">
+<label>Email</label><input id="email" type="email" required autocomplete="email">
+<label>Password</label><input id="password" type="password" required autocomplete="current-password">
+<div id="loginError"></div>
+<p><button class="gold" type="submit" style="width:100%">Entra</button></p>
+</form>
+<p class="muted">Password dimenticata? <a href="#" id="resetLink">Ricevi un'email per reimpostarla</a>.</p>
+</section>
+
+<section id="app" class="hidden">
+<div class="row"><span id="who" class="muted" style="font-weight:800"></span><span class="live" id="live">● Tempo reale attivo</span><span class="spacer"></span>
+<button class="ghost small" id="changeCfg">⚙️ Collegamento</button><button class="ghost small" id="logout">Esci</button></div>
+<div id="appError"></div>
+<div class="stats" id="stats"></div>
+<div class="toolbar">
+<input class="search" id="search" placeholder="🔎 Cerca un nome o un nucleo…">
+<select id="filterStatus"><option value="">Tutti gli stati</option><option value="confermato">✅ Confermati</option><option value="da_confermare">⏳ Da confermare</option><option value="non_viene">❌ Non vengono</option></select>
+<select id="filterType"><option value="">Adulti e bambini</option><option value="adulto">Solo adulti</option><option value="bambino">Solo bambini</option><option value="diet">Con intolleranze</option></select>
+<button class="gold" id="addGuest">+ Ospite</button>
+</div>
+<div class="row"><button class="ghost small" id="addNucleo">+ Nuovo nucleo</button><span class="muted" id="presence"></span></div>
+<div id="list"></div>
+<p class="muted" style="text-align:center;margin:24px 0">Le modifiche si salvano subito e compaiono in tempo reale sugli account delle altre persone autorizzate. 💙💛</p>
+</section>
+</main>
+
+<dialog id="guestDialog"><form method="dialog" class="dialog-body" id="guestForm">
+<h2 id="guestTitle">Ospite</h2><input type="hidden" id="gId">
+<label>Nome *</label><input id="gName" required>
+<label>Nucleo *</label><select id="gNucleo" required></select>
+<label>Stato</label><select id="gStatus"><option value="confermato">✅ Confermato</option><option value="da_confermare">⏳ Da confermare</option><option value="non_viene">❌ Non viene</option></select>
+<label class="check"><input type="checkbox" id="gChild"> È un bambino / una bambina</label>
+<label>Intolleranze o preferenze alimentari</label><input id="gDiet" placeholder="Es. senza glutine, senza pesce…">
+<label>Note</label><textarea id="gNotes" rows="2"></textarea>
+<div id="guestError"></div>
+<div class="row" style="margin-top:18px"><button type="button" class="danger hidden" id="deleteGuest">Elimina</button><span class="spacer"></span>
+<button type="button" class="ghost" id="cancelGuest">Annulla</button><button type="submit" class="gold">Salva</button></div>
+</form></dialog>
+
+<dialog id="nucleoDialog"><form method="dialog" class="dialog-body" id="nucleoForm">
+<h2>Nuovo nucleo</h2><label>Nome del nucleo *</label><input id="nName" required placeholder="Es. Mario e Anna">
+<div class="row" style="margin-top:18px"><span class="spacer"></span><button type="button" class="ghost" id="cancelNucleo">Annulla</button><button class="gold">Crea nucleo</button></div>
+</form></dialog>
+
+<div id="toast"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sb=null,user=null,nuclei=[],guests=[],reloadTimer=null;
+const STATUS={confermato:'✅ Confermato',da_confermare:'⏳ Da confermare',non_viene:'❌ Non viene'};
+
+function config(){
+  const c=window.APP_CONFIG||{};
+  return {url:c.SUPABASE_URL||localStorage.getItem('sb_url')||'',key:c.SUPABASE_ANON_KEY||localStorage.getItem('sb_key')||''};
+}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+function show(id){['setup','login','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function err(el,msg){el.innerHTML=msg?`<div class="error">${esc(msg)}</div>`:'';}
+
+async function init(){
+  const {url,key}=config();
+  if(!url||!key||url.includes('TUO-PROGETTO')){show('setup');return;}
+  sb=window.supabase.createClient(url,key);
+  const {data}=await sb.auth.getSession();
+  user=data.session?.user||null;
+  sb.auth.onAuthStateChange((_e,session)=>{user=session?.user||null;route();});
+  route();
+}
+async function route(){
+  if(!user){show('login');return;}
+  $('who').textContent='👤 '+user.email;
+  show('app');
+  await loadAll();
+  subscribe();
+}
+async function loadAll(){
+  const [n,g]=await Promise.all([
+    sb.from('nuclei').select('*').order('sort_order').order('name'),
+    sb.from('guests').select('*').order('sort_order').order('name')
+  ]);
+  if(n.error||g.error){
+    const m=(n.error||g.error).message;
+    err($('appError'),'Non riesco a leggere i dati: '+m+' — Se hai appena fatto l’accesso, verifica che la tua email sia tra le 3 autorizzate nello schema SQL.');
+    return;
+  }
+  err($('appError'),'');nuclei=n.data;guests=g.data;render();
+}
+let channel=null;
+function subscribe(){
+  if(channel)return;
+  channel=sb.channel('compleanno-live',{config:{presence:{key:user.email}}});
+  ['guests','nuclei'].forEach(table=>{
+    channel.on('postgres_changes',{event:'*',schema:'public',table},()=>{
+      clearTimeout(reloadTimer);reloadTimer=setTimeout(loadAll,250);
+    });
+  });
+  channel.on('presence',{event:'sync'},()=>{
+    const people=Object.keys(channel.presenceState());
+    $('presence').textContent=people.length?'🟢 In linea ora: '+people.join(', '):'';
+  });
+  channel.subscribe(async status=>{
+    $('live').textContent=status==='SUBSCRIBED'?'● Tempo reale attivo':'● Collegamento…';
+    if(status==='SUBSCRIBED')await channel.track({online_at:new Date().toISOString()});
+  });
+}
+function render(){
+  const c=s=>guests.filter(g=>g.status===s);
+  const conf=c('confermato');
+  const stat=(n,l)=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+  $('stats').innerHTML=
+    stat(guests.length,'Invitati')+stat(conf.length,'✅ Confermati')+
+    stat(c('da_confermare').length,'⏳ Da confermare')+stat(c('non_viene').length,'❌ Non vengono')+
+    stat(conf.filter(g=>!g.is_child).length,'Adulti confermati')+stat(conf.filter(g=>g.is_child).length,'Bambini confermati')+
+    stat(guests.filter(g=>g.dietary&&g.status!=='non_viene').length,'🍽️ Intolleranze');
+  const q=$('search').value.trim().toLowerCase(),fs=$('filterStatus').value,ft=$('filterType').value;
+  const match=g=>(!fs||g.status===fs)&&(!ft||(ft==='bambino'&&g.is_child)||(ft==='adulto'&&!g.is_child)||(ft==='diet'&&g.dietary));
+  let html='';
+  for(const n of nuclei){
+    const gs=guests.filter(g=>g.nucleo_id===n.id&&match(g)&&(!q||g.name.toLowerCase().includes(q)||n.name.toLowerCase().includes(q)));
+    if(!gs.length)continue;
+    const all=guests.filter(g=>g.nucleo_id===n.id);
+    html+=`<section class="card nucleo"><h2>${esc(n.name)}</h2><div class="meta">${all.length} persone · ${all.filter(g=>g.status==='confermato').length} confermate</div>`;
+    for(const g of gs){
+      html+=`<div class="guest"><div class="main"><span class="name">${esc(g.name)}</span>${g.is_child?'<span class="badge b-child">bambino/a</span>':''}${g.dietary?'<span class="badge b-diet">🍽️ intolleranze</span>':''}
+      ${g.dietary?`<div class="diet">${esc(g.dietary)}</div>`:''}${g.notes?`<div class="notes">${esc(g.notes)}</div>`:''}</div>
+      <select class="status s-${g.status}" data-status="${g.id}" aria-label="Stato di ${esc(g.name)}">${Object.entries(STATUS).map(([v,l])=>`<option value="${v}" ${v===g.status?'selected':''}>${l}</option>`).join('')}</select>
+      <button class="ghost small" data-edit="${g.id}">✏️</button></div>`;
+    }
+    html+='</section>';
+  }
+  $('list').innerHTML=html||'<div class="card">Nessun ospite corrisponde alla ricerca.</div>';
+  document.querySelectorAll('[data-status]').forEach(sel=>sel.onchange=async()=>{
+    const {error}=await sb.from('guests').update({status:sel.value,updated_by:user.email}).eq('id',sel.dataset.status);
+    if(error){toast('Errore: '+error.message);loadAll();}else toast('Stato aggiornato ✓');
+  });
+  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openGuest(guests.find(g=>g.id===b.dataset.edit)));
+}
+function openGuest(g){
+  $('guestTitle').textContent=g?'✏️ Modifica ospite':'+ Nuovo ospite';
+  $('gId').value=g?.id||'';$('gName').value=g?.name||'';$('gStatus').value=g?.status||'da_confermare';
+  $('gChild').checked=!!g?.is_child;$('gDiet').value=g?.dietary||'';$('gNotes').value=g?.notes||'';
+  $('gNucleo').innerHTML=nuclei.map(n=>`<option value="${n.id}">${esc(n.name)}</option>`).join('');
+  if(g)$('gNucleo').value=g.nucleo_id;
+  $('deleteGuest').classList.toggle('hidden',!g);err($('guestError'),'');
+  $('guestDialog').showModal();
+}
+$('addGuest').onclick=()=>openGuest(null);
+$('cancelGuest').onclick=()=>$('guestDialog').close();
+$('guestForm').onsubmit=async e=>{
+  e.preventDefault();
+  const payload={name:$('gName').value.trim(),nucleo_id:$('gNucleo').value,status:$('gStatus').value,
+    is_child:$('gChild').checked,dietary:$('gDiet').value.trim()||null,notes:$('gNotes').value.trim()||null,updated_by:user.email};
+  const id=$('gId').value;
+  const {error}=id?await sb.from('guests').update(payload).eq('id',id):await sb.from('guests').insert(payload);
+  if(error){err($('guestError'),error.message);return;}
+  $('guestDialog').close();toast('Salvato ✓');loadAll();
+};
+$('deleteGuest').onclick=async()=>{
+  if(!confirm('Eliminare definitivamente questo ospite?'))return;
+  const {error}=await sb.from('guests').delete().eq('id',$('gId').value);
+  if(error){err($('guestError'),error.message);return;}
+  $('guestDialog').close();toast('Ospite eliminato');loadAll();
+};
+$('addNucleo').onclick=()=>$('nucleoDialog').showModal();
+$('cancelNucleo').onclick=()=>$('nucleoDialog').close();
+$('nucleoForm').onsubmit=async e=>{
+  e.preventDefault();
+  const {error}=await sb.from('nuclei').insert({name:$('nName').value.trim(),sort_order:(nuclei.at(-1)?.sort_order||0)+1,updated_by:user.email});
+  if(error){toast('Errore: '+error.message);return;}
+  $('nName').value='';$('nucleoDialog').close();toast('Nucleo creato ✓');loadAll();
+};
+['search','filterStatus','filterType'].forEach(id=>$(id).addEventListener('input',render));
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();err($('loginError'),'');
+  const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error)err($('loginError'),'Accesso non riuscito: controlla email e password. ('+error.message+')');
+};
+$('resetLink').onclick=async e=>{
+  e.preventDefault();
+  const email=$('email').value.trim();
+  if(!email){err($('loginError'),'Scrivi prima la tua email qui sopra.');return;}
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href});
+  err($('loginError'),error?error.message:'');
+  if(!error)$('loginError').innerHTML='<div class="okmsg">Ti abbiamo inviato un’email per reimpostare la password.</div>';
+};
+$('logout').onclick=async()=>{if(channel){await sb.removeChannel(channel);channel=null;}await sb.auth.signOut();};
+$('saveCfg').onclick=()=>{
+  const url=$('cfgUrl').value.trim(),key=$('cfgKey').value.trim();
+  if(!url.startsWith('https://')||key.length<20){err($('setupError'),'Controlla Project URL e anon key.');return;}
+  localStorage.setItem('sb_url',url);localStorage.setItem('sb_key',key);location.reload();
+};
+$('changeCfg').onclick=()=>{show('setup');const{url,key}=config();$('cfgUrl').value=url;$('cfgKey').value=key;};
+init();
+</script>
+</body>
+</html>
