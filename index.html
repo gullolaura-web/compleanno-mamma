@@ -78,7 +78,7 @@ input,select,textarea{background:rgba(255,255,255,.9)}
 
 <section id="login" class="card hidden">
 <h2>🔐 Accedi</h2>
-<p class="muted">App riservata alle 3 persone autorizzate. Usa l'email e la password del tuo account.</p>
+<p class="muted">Accedi con il tuo account, oppure registrati in un minuto per contribuire all'organizzazione.</p>
 <form id="loginForm">
 <label>Email</label><input id="email" type="email" required autocomplete="email">
 <label>Password</label><input id="password" type="password" required autocomplete="current-password">
@@ -86,6 +86,16 @@ input,select,textarea{background:rgba(255,255,255,.9)}
 <p><button class="gold" type="submit" style="width:100%">Entra</button></p>
 </form>
 <p class="muted">Password dimenticata? <a href="#" id="resetLink">Ricevi un'email per reimpostarla</a>.</p>
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<h2>✍️ Registrati</h2>
+<p class="muted">Non hai ancora un account? Crea il tuo accesso: potrai vedere e modificare invitati e posti a tavola in tempo reale.</p>
+<form id="registerForm">
+<label>Nome</label><input id="regName" required autocomplete="name" placeholder="Es. Lorenza">
+<label>Email</label><input id="regEmail" type="email" required autocomplete="email">
+<label>Password</label><input id="regPassword" type="password" required minlength="6" autocomplete="new-password">
+<div id="registerError"></div>
+<p><button class="gold" type="submit" style="width:100%">Crea account ed entra</button></p>
+</form>
 </section>
 
 <section id="setPassword" class="card hidden">
@@ -323,6 +333,13 @@ $('loginForm').onsubmit=async e=>{
   e.preventDefault();err($('loginError'),'');
   const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
   if(error)err($('loginError'),'Accesso non riuscito: controlla email e password. ('+error.message+')');
+};
+$('registerForm').onsubmit=async e=>{
+  e.preventDefault();err($('registerError'),'');
+  const {data,error}=await sb.auth.signUp({email:$('regEmail').value.trim(),password:$('regPassword').value,options:{data:{display_name:$('regName').value.trim()}}});
+  if(error){err($('registerError'),'Registrazione non riuscita: '+error.message);return;}
+  if(data.session){toast('Benvenuta/o ✓');route();}
+  else $('registerError').innerHTML='<div class="okmsg">Account creato! Controlla la tua email e clicca il link di conferma, poi accedi qui sopra.</div>';
 };
 $('resetLink').onclick=async e=>{
   e.preventDefault();
